@@ -329,8 +329,8 @@ function detectPlatform(value) {
       if (selected) selected.classList.add("active");
 
       statusBox.textContent =
-        "Platform terdeteksi: " + platform +
-        ". Pemrosesan dan unduhan memerlukan backend yang belum terhubung.";
+  "Platform terdeteksi: " + platform +
+  ". Backend aktif, tetapi fitur unduh belum tersedia.";       
     }
 
     input.addEventListener("input", checkLink);
@@ -347,7 +347,25 @@ function detectPlatform(value) {
           "Clipboard tidak dapat diakses. Tekan lama kolom tautan, lalu pilih Tempel.";
       }
     });
+async function cekBackend() {
+  try {
+    const response = await fetch(
+      "https://nexora-backend.anonymousbandung71.workers.dev/"
+    );
 
+    if (!response.ok) {
+      throw new Error("Backend memberi respons " + response.status);
+    }
+
+    const data = await response.json();
+    console.log("Status backend Nexora:", data);
+  } catch (error) {
+    console.error("Backend belum bisa dihubungi:", error);
+  }
+}
+
+cekBackend();
+    
     // Animasi partikel ringan
     const canvas = document.getElementById("particles");
     const ctx = canvas.getContext("2d");
