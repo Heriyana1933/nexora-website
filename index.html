@@ -245,7 +245,7 @@
           <input id="urlInput" type="url" placeholder="Tempel tautan di sini..." autocomplete="url">
           <button id="pasteBtn" type="button">Tempel</button>
           <button id="checkBtn" type="button">Periksa</button>
-          <button id="downloadBtn" type="button">Unduh Video Uji</button>
+          <button id="downloadBtn" type="button">Buka Video</button>
         </div>
 
         <div id="status" class="status" role="status" aria-live="polite">
@@ -331,7 +331,7 @@ function detectPlatform(value) {
 
       statusBox.textContent =
         "Platform terdeteksi: " + platform +
-        ". Tombol Unduh Video Uji hanya mengunduh video contoh.";
+        ". Tombol Buka Video hanya mengunduh video contoh.";
     }
 
     input.addEventListener("input", checkLink);
@@ -339,18 +339,36 @@ function detectPlatform(value) {
     document.getElementById("checkBtn").addEventListener("click", checkLink);
 
     document.getElementById("downloadBtn").addEventListener("click", () => {
-      const downloadUrl =
-        "https://nexora-backend.anonymousbandung71.workers.dev/test-download";
+      const value = input.value.trim();
+      let mediaUrl;
 
-      const link = document.createElement("a");
-      link.href = downloadUrl;
-      link.download = "nexora-test-video.mp4";
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
+      try {
+        mediaUrl = new URL(value);
+      } catch {
+        statusBox.textContent = "Masukkan tautan langsung ke file media terlebih dahulu.";
+        return;
+      }
 
+      if (mediaUrl.protocol !== "https:" && mediaUrl.protocol !== "http:") {
+        statusBox.textContent = "Tautan harus menggunakan HTTPS atau HTTP.";
+        return;
+      }
+
+      const host = mediaUrl.hostname.toLowerCase().replace(/^www\\./, "");
+      const socialHosts = [
+        "tiktok.com", "instagram.com", "facebook.com", "fb.watch",
+        "youtube.com", "youtu.be", "pinterest.com", "pin.it"
+      ];
+
+      if (socialHosts.some(domain => host === domain || host.endsWith("." + domain))) {
+        statusBox.textContent =
+          "Ini tautan halaman platform, bukan tautan langsung ke file. Gunakan tautan media langsung yang boleh diunduh.";
+        return;
+      }
+
+      window.open(mediaUrl.href, "_blank", "noopener,noreferrer");
       statusBox.textContent =
-        "Mengunduh video uji. Fitur ini belum mengunduh media dari tautan yang ditempel.";
+        "Tautan dibuka. Jika server menyediakan file untuk diunduh, browser akan menanganinya.";
     });
 
     document.getElementById("pasteBtn").addEventListener("click", async () => {
