@@ -245,6 +245,7 @@
           <input id="urlInput" type="url" placeholder="Tempel tautan di sini..." autocomplete="url">
           <button id="pasteBtn" type="button">Tempel</button>
           <button id="checkBtn" type="button">Periksa</button>
+          <button id="downloadBtn" type="button">Unduh Video Uji</button>
         </div>
 
         <div id="status" class="status" role="status" aria-live="polite">
@@ -329,13 +330,28 @@ function detectPlatform(value) {
       if (selected) selected.classList.add("active");
 
       statusBox.textContent =
-  "Platform terdeteksi: " + platform +
-  ". Backend aktif, tetapi fitur unduh belum tersedia.";       
+        "Platform terdeteksi: " + platform +
+        ". Tombol Unduh Video Uji hanya mengunduh video contoh.";
     }
 
     input.addEventListener("input", checkLink);
     input.addEventListener("paste", () => setTimeout(checkLink, 50));
     document.getElementById("checkBtn").addEventListener("click", checkLink);
+
+    document.getElementById("downloadBtn").addEventListener("click", () => {
+      const downloadUrl =
+        "https://nexora-backend.anonymousbandung71.workers.dev/test-download";
+
+      const link = document.createElement("a");
+      link.href = downloadUrl;
+      link.download = "nexora-test-video.mp4";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+
+      statusBox.textContent =
+        "Mengunduh video uji. Fitur ini belum mengunduh media dari tautan yang ditempel.";
+    });
 
     document.getElementById("pasteBtn").addEventListener("click", async () => {
       try {
